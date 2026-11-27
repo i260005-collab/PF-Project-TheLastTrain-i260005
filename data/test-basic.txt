@@ -1,0 +1,6 @@
+1 1
+help
+status
+map
+goals
+quit

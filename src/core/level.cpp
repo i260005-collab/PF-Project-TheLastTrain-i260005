@@ -1,5 +1,6 @@
 #include "level.h"
 #include "util.h"
+#include "physics.h"
 #include <fstream>
 #include <cstdlib>
 using namespace std;
@@ -155,26 +156,68 @@ bool loadInitialState(const char* fn,int& pf, int& pr,int& en, int& t, int& sc,c
    file.close();
    return true;
 }
-bool validateStartingRoom(int sf, int sr,const char hc[NUM_FLOORS][ROOMS_PER_FLOOR - 1]){
-   if(sf<1 || sf>NUM_FLOORS)
-      return false;
-   if(sr<1 || sr>ROOMS_PER_FLOOR)
-      return false;
-   int f=sf-1;
-   int r=sr-1;
-   //left and right connection is set to none initially
-   char lf=CONN_NONE;
-   char rt=CONN_NONE;
-   if(r>0)
-      lf=hc[f][r-1];
-   if(r<ROOMS_PER_FLOOR-1)
-      rt=hc[f][r];
-   if(lf != CONN_NONE && lf != CONN_SOLID_WALL)
-      return true;
-   else if(rt != CONN_NONE && rt != CONN_SOLID_WALL)
-      return true;
-   else
-      return false;
+
+bool validateStartingRoom(int sf, int sr,
+                          const char hc[NUM_FLOORS][ROOMS_PER_FLOOR - 1]) {
+
+    if(sf < 1 || sf > NUM_FLOORS)
+        return false;
+
+    if(sr < 1 || sr > ROOMS_PER_FLOOR)
+        return false;
+
+    bool visited[NUM_FLOORS][ROOMS_PER_FLOOR] = {};
+
+    int queue[NUM_FLOORS * ROOMS_PER_FLOOR];
+    int front = 0;
+    int rear = 0;
+
+    // Add the starting room to the queue
+    queue[rear] = (sf - 1) * ROOMS_PER_FLOOR + (sr - 1);
+    rear++;
+
+    visited[sf - 1][sr - 1] = true;
+
+    // Visit connected rooms
+    while(front < rear) {
+
+        int current = queue[front];
+        front++;
+
+        int cf = current / ROOMS_PER_FLOOR + 1;
+        int cr = current % ROOMS_PER_FLOOR + 1;
+
+        for(int f = 1; f <= NUM_FLOORS; f++) {
+            for(int r = 1; r <= ROOMS_PER_FLOOR; r++) {
+
+                if(!visited[f - 1][r - 1]) {
+
+                    char ct;
+
+                    if(isDirectlyConnected(cf, cr, f, r, hc, ct)) {
+
+                        visited[f - 1][r - 1] = true;
+
+                        queue[rear] =
+                            (f - 1) * ROOMS_PER_FLOOR + (r - 1);
+
+                        rear++;
+                    }
+                }
+            }
+        }
+    }
+
+    // Check whether all 20 rooms were reached
+    for(int f = 0; f < NUM_FLOORS; f++) {
+        for(int r = 0; r < ROOMS_PER_FLOOR; r++) {
+
+            if(!visited[f][r])
+                return false;
+        }
+    }
+
+    return true;
 }
 const char* getEntityName(char s){
    if(s==ENT_MASTER_KEY)

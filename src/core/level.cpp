@@ -7,25 +7,29 @@ bool loadBuildingMap(const char* fn,char hc[NUM_FLOORS][ROOMS_PER_FLOOR - 1],cha
    ifstream file(fn);
    if(!file.is_open())
       return false;
+   //initializing arrays with no connections recorded
    for(int i=0; i<NUM_FLOORS; i++){
       for(int j=0; j<ROOMS_PER_FLOOR-1; j++)
          hc[i][j]=CONN_NONE;
       for(int j=0; j<ROOMS_PER_FLOOR; j++){
          ec[i][j]=0;
+         //every entity position is initially empty
          for (int k = 0; k<MAX_ENTITIES_PER_ROOM; k++)
             re[i][j][k]=ENT_NONE;
       }
    }
+   //ln stores one line read from the building file whereas len stores length of that line
    char ln[MAX_LINE_LEN];
    int len;
    file.getline(ln, MAX_LINE_LEN);
-   // file begins at 5 and work your way down
+   //file begins at 5 and work your way down
    for(int f=NUM_FLOORS-1; f>=0; f--){
       file.getline(ln, MAX_LINE_LEN);
       file.getline(ln, MAX_LINE_LEN);
       len=0;
       while(ln[len] != '\0')
          len++;
+      //this program expects the connection line to have at least 57 characters
       if(file.fail() || len<57)
          return false;
       if(ln[11] != '1'+f)
@@ -37,13 +41,14 @@ bool loadBuildingMap(const char* fn,char hc[NUM_FLOORS][ROOMS_PER_FLOOR - 1],cha
          else
             hc[f][r]=CONN_NONE;
       }
-      // items line
+      //items line
       file.getline(ln, MAX_LINE_LEN);
       len=0;
       while(ln[len] != '\0')
          len++;
       if(file.fail() || len<57)
          return false;
+      //st stores the starting position
       for(int r=0; r<ROOMS_PER_FLOOR; r++){
          int st=9+12*r;
          for(int k=st; k<st+11; k++){
@@ -157,6 +162,7 @@ bool validateStartingRoom(int sf, int sr,const char hc[NUM_FLOORS][ROOMS_PER_FLO
       return false;
    int f=sf-1;
    int r=sr-1;
+   //left and right connection is set to none initially
    char lf=CONN_NONE;
    char rt=CONN_NONE;
    if(r>0)
@@ -165,9 +171,10 @@ bool validateStartingRoom(int sf, int sr,const char hc[NUM_FLOORS][ROOMS_PER_FLO
       rt=hc[f][r];
    if(lf != CONN_NONE && lf != CONN_SOLID_WALL)
       return true;
-   if(rt != CONN_NONE && rt != CONN_SOLID_WALL)
+   else if(rt != CONN_NONE && rt != CONN_SOLID_WALL)
       return true;
-   return false;
+   else
+      return false;
 }
 const char* getEntityName(char s){
    if(s==ENT_MASTER_KEY)

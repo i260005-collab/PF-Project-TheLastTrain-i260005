@@ -30,7 +30,11 @@ int main() {
         std::cerr << "Error: Could not load " << initStateFile << "\n";
         return 1;
     }
-    std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
+
+    std::cout << "             THE LAST TRAIN\n";
+    std::cout << "The station is in chaos. Time is running out.\n";
+    std::cout << "Find the missing passengers and prepare the train.\n";
+    std::cout << "Your mission starts now.\n";
     runSimulation(playerFloor, playerRoom, energy, time, score,
                   inventory, inventoryCount, objectives, emergencyTripsLeft,
                   horizontalConn, roomEntities, entityCounts);

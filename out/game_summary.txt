@@ -1,8 +1,8 @@
 THE LAST TRAIN - GAME SUMMARY
 Result: VICTORY
 Final score      : 520
-Energy remaining : 45
-Time remaining   : 63
+Energy remaining : 2
+Time remaining   : 1
 Objectives:
 [X] Master Key collected
 [X] Clue digit 4 found

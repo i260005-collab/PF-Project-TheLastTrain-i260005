@@ -94,3 +94,24 @@ The `docs/` directory contains:
 ## 10. Conclusion
 
 The project demonstrates procedural programming, modular code organization, arrays, functions, conditional statements, loops, and file handling through a text-based simulation game.
+
+
+## 11. Determinism Verification
+
+Build the game using the build command above, then run the same test input twice:
+
+```bash
+./last_train < data/test-win.txt > out/run1.txt
+cp out/game_summary.txt /tmp/summary1.txt
+cp out/savegame.txt /tmp/savegame1.txt
+cp out/action_log.txt /tmp/actionlog1.txt
+
+./last_train < data/test-win.txt > out/run2.txt
+
+diff out/run1.txt out/run2.txt
+diff /tmp/summary1.txt out/game_summary.txt
+diff /tmp/savegame1.txt out/savegame.txt
+diff /tmp/actionlog1.txt out/action_log.txt
+```
+
+If every `diff` prints nothing, the outputs are identical, so the simulation is deterministic.
